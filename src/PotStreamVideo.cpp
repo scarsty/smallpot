@@ -1,7 +1,6 @@
 ﻿#include "PotStreamVideo.h"
 #include "Config.h"
 
-
 PotStreamVideo::PotStreamVideo()
 {
     //视频缓冲区, 足够大时会较流畅，但是跳帧会闪烁

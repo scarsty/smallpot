@@ -158,8 +158,7 @@ int PotStream::decodeNextPacketToFrame(bool decode, bool til_got)
             }
             if (gotframe && type_ != MEDIA_TYPE_SUBTITLE)
             {
-                const auto pts = frame_->best_effort_timestamp != AV_NOPTS_VALUE
-                    ? frame_->best_effort_timestamp : frame_->pts;
+                const auto pts = frame_->best_effort_timestamp != AV_NOPTS_VALUE ? frame_->best_effort_timestamp : frame_->pts;
                 if (pts != AV_NOPTS_VALUE)
                 {
                     time_dts_ = time_pts_ = static_cast<int>(pts * time_base_packet_ - start_time_);
@@ -168,9 +167,13 @@ int PotStream::decodeNextPacketToFrame(bool decode, bool til_got)
             else
             {
                 if (packet_.pts != AV_NOPTS_VALUE)
+                {
                     time_pts_ = static_cast<int>(packet_.pts * time_base_packet_ - start_time_);
+                }
                 if (packet_.dts != AV_NOPTS_VALUE)
+                {
                     time_dts_ = static_cast<int>(packet_.dts * time_base_packet_ - start_time_);
+                }
             }
             ended_ = false;
         }

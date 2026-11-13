@@ -1,6 +1,6 @@
 
-#include "PotPlayer.h"
 #include "CrashLog.h"
+#include "PotPlayer.h"
 #include "SDL3/SDL_main.h"
 
 #ifndef _WINDLL

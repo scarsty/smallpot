@@ -1,7 +1,7 @@
 ﻿#include "Font.h"
 #include "PotConv.h"
 
- Font::Font()
+Font::Font()
 {
 }
 

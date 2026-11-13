@@ -15,7 +15,7 @@ std::string recordBasename(const std::string& name)
     const auto separator = name.find_last_of("/\\\\");
     return separator == std::string::npos ? name : name.substr(separator + 1);
 }
-}
+}    //namespace
 
 Config::Config()
 {

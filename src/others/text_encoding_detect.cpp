@@ -57,13 +57,17 @@ TextEncodingDetect::~TextEncodingDetect()
 void TextEncodingDetect::SetUtf16UnexpectedNullPercent(int percent)
 {
     if (percent > 0 && percent < 100)
-    { utf16_expected_null_percent_ = percent; }
+    {
+        utf16_expected_null_percent_ = percent;
+    }
 }
 
 void TextEncodingDetect::SetUtf16ExpectedNullPercent(int percent)
 {
     if (percent > 0 && percent < 100)
-    { utf16_unexpected_null_percent_ = percent; }
+    {
+        utf16_unexpected_null_percent_ = percent;
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -76,9 +80,13 @@ int TextEncodingDetect::GetBOMLengthFromEncodingMode(Encoding encoding)
     int length = 0;
 
     if (encoding == UTF16_BE_BOM || encoding == UTF16_LE_BOM)
-    { length = 2; }
+    {
+        length = 2;
+    }
     else if (encoding == UTF8_BOM)
-    { length = 3; }
+    {
+        length = 3;
+    }
 
     return length;
 }
@@ -120,32 +128,46 @@ TextEncodingDetect::Encoding TextEncodingDetect::DetectEncoding(const unsigned c
     // First check if we have a BOM and return that if so
     Encoding encoding = CheckBOM(pBuffer, size);
     if (encoding != None)
-    { return encoding; }
+    {
+        return encoding;
+    }
 
     // Now check for valid UTF8
     encoding = CheckUTF8(pBuffer, size);
     if (encoding != None)
-    { return encoding; }
+    {
+        return encoding;
+    }
 
     // Now try UTF16
     encoding = CheckUTF16NewlineChars(pBuffer, size);
     if (encoding != None)
-    { return encoding; }
+    {
+        return encoding;
+    }
 
     encoding = CheckUTF16ASCII(pBuffer, size);
     if (encoding != None)
-    { return encoding; }
+    {
+        return encoding;
+    }
 
     // ANSI or None (binary) then
     if (!DoesContainNulls(pBuffer, size))
-    { return ANSI; }
+    {
+        return ANSI;
+    }
     else
     {
         // Found a null, return based on the preference in null_suggests_binary_
         if (null_suggests_binary_)
-        { return None; }
+        {
+            return None;
+        }
         else
-        { return ANSI; }
+        {
+            return ANSI;
+        }
     }
 }
 
@@ -217,7 +239,9 @@ TextEncodingDetect::Encoding TextEncodingDetect::CheckUTF8(const unsigned char* 
 
             ch = pBuffer[pos++];
             if (ch < 128 || ch > 191)
-            { return None; }    // Not utf8
+            {
+                return None;
+            }    // Not utf8
 
             --more_chars;
         }
@@ -227,9 +251,13 @@ TextEncodingDetect::Encoding TextEncodingDetect::CheckUTF8(const unsigned char* 
 
     // If we only saw chars in the range 0-127 then we can't assume UTF8 (the caller will need to decide)
     if (only_saw_ascii_range)
-    { return ASCII; }
+    {
+        return ASCII;
+    }
     else
-    { return UTF8_NOBOM; }
+    {
+        return UTF8_NOBOM;
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -244,7 +272,9 @@ TextEncodingDetect::Encoding TextEncodingDetect::CheckUTF8(const unsigned char* 
 TextEncodingDetect::Encoding TextEncodingDetect::CheckUTF16NewlineChars(const unsigned char* pBuffer, size_t size)
 {
     if (size < 2)
-    { return None; }
+    {
+        return None;
+    }
 
     // Reduce size by 1 so we don't need to worry about bounds checking for pairs of bytes
     size--;
@@ -262,25 +292,37 @@ TextEncodingDetect::Encoding TextEncodingDetect::CheckUTF16NewlineChars(const un
         if (ch1 == 0)
         {
             if (ch2 == 0x0a || ch2 == 0x0d)
-            { ++be_control_chars; }
+            {
+                ++be_control_chars;
+            }
         }
         else if (ch2 == 0)
         {
             if (ch1 == 0x0a || ch1 == 0x0d)
-            { ++le_control_chars; }
+            {
+                ++le_control_chars;
+            }
         }
 
         // If we are getting both LE and BE control chars then this file is not utf16
         if (le_control_chars && be_control_chars)
-        { return None; }
+        {
+            return None;
+        }
     }
 
     if (le_control_chars)
-    { return UTF16_LE_NOBOM; }
+    {
+        return UTF16_LE_NOBOM;
+    }
     else if (be_control_chars)
-    { return UTF16_BE_NOBOM; }
+    {
+        return UTF16_BE_NOBOM;
+    }
     else
-    { return None; }
+    {
+        return None;
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -302,7 +344,9 @@ TextEncodingDetect::Encoding TextEncodingDetect::CheckUTF16ASCII(const unsigned 
     while (pos < size)
     {
         if (pBuffer[pos] == 0)
-        { num_even_nulls++; }
+        {
+            num_even_nulls++;
+        }
 
         pos += 2;
     }
@@ -312,7 +356,9 @@ TextEncodingDetect::Encoding TextEncodingDetect::CheckUTF16ASCII(const unsigned 
     while (pos < size)
     {
         if (pBuffer[pos] == 0)
-        { num_odd_nulls++; }
+        {
+            num_odd_nulls++;
+        }
 
         pos += 2;
     }
@@ -324,11 +370,15 @@ TextEncodingDetect::Encoding TextEncodingDetect::CheckUTF16ASCII(const unsigned 
 
     // Lots of odd nulls, low number of even nulls
     if (even_null_threshold < unexpected_null_threshold && odd_null_threshold > expected_null_threshold)
-    { return UTF16_LE_NOBOM; }
+    {
+        return UTF16_LE_NOBOM;
+    }
 
     // Lots of even nulls, low number of odd nulls
     if (odd_null_threshold < unexpected_null_threshold && even_null_threshold > expected_null_threshold)
-    { return UTF16_BE_NOBOM; }
+    {
+        return UTF16_BE_NOBOM;
+    }
 
     // Don't know
     return None;
@@ -344,7 +394,9 @@ bool TextEncodingDetect::DoesContainNulls(const unsigned char* pBuffer, size_t s
     while (pos < size)
     {
         if (pBuffer[pos++] == 0)
-        { return true; }
+        {
+            return true;
+        }
     }
 
     return false;

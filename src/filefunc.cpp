@@ -38,7 +38,7 @@ std::wstring str2wstr(const std::string& str)
     return wstr;
 }
 #endif
-}
+}    //namespace
 
 bool filefunc::fileExist(const std::string& name)
 {
@@ -52,7 +52,7 @@ bool filefunc::pathExist(const std::string& name)
 {
 #ifdef _MSC_VER
     return std::filesystem::is_directory(str2wstr(name));
-#endif    
+#endif
     return std::filesystem::is_directory(name);
 }
 
@@ -427,7 +427,7 @@ bool filefunc::compareNature(const std::string& a, const std::string& b)
     {
         return c >= '0' && c <= '9';
     };
-    
+
     if (is_digit(a[0]) && !is_digit(b[0])) { return true; }
     if (!is_digit(a[0]) && is_digit(b[0])) { return false; }
     if (!is_digit(a[0]) && !is_digit(b[0]))

@@ -42,7 +42,19 @@ void PotMedia::requestSeek(int time, int direct, int reset)
 
 void PotMedia::requestRelativeSeek(int delta_ms)
 {
-    const int base_time = seek_request_pending_ ? pending_seek_time_ : (seeking_ ? seek_target_time_ : getTime());
+    int base_time;
+    if (seek_request_pending_)
+    {
+        base_time = pending_seek_time_;
+    }
+    else if (seeking_)
+    {
+        base_time = seek_target_time_;
+    }
+    else
+    {
+        base_time = getTime();
+    }
     requestSeek(base_time + delta_ms, delta_ms < 0 ? -1 : 1, 0);
 }
 
@@ -188,14 +200,20 @@ int PotMedia::openFile(const std::string& filename)
         {
             auto st = new PotStreamVideo();
             streams_[i] = st;
-            if (!stream_video_->exist()) stream_video_ = st;
+            if (!stream_video_->exist())
+            {
+                stream_video_ = st;
+            }
             break;
         }
         case MEDIA_TYPE_AUDIO:
         {
             auto st = new PotStreamAudio();
             streams_[i] = st;
-            if (!stream_audio_->exist()) stream_audio_ = st;
+            if (!stream_audio_->exist())
+            {
+                stream_audio_ = st;
+            }
             break;
         }
         case MEDIA_TYPE_SUBTITLE:
@@ -203,7 +221,10 @@ int PotMedia::openFile(const std::string& filename)
 #ifndef WITHOUT_SUBTITLE
             auto st = new PotStreamSubtitle();
             streams_[i] = st;
-            if (!stream_subtitle_->exist()) stream_subtitle_ = st;
+            if (!stream_subtitle_->exist())
+            {
+                stream_subtitle_ = st;
+            }
 #endif
             break;
         }
@@ -213,8 +234,14 @@ int PotMedia::openFile(const std::string& filename)
         if (streams_[i])
         {
             streams_[i]->setFormatCtx(format_ctx_.get());
-            streams_[i]->setPacketReader([this](int stream_index, AVPacket* packet) { return readPacket(stream_index, packet); });
-            streams_[i]->setSeekHandler([this](int time, int direct, int reset) { return seekDemux(time, direct, reset); });
+            streams_[i]->setPacketReader([this](int stream_index, AVPacket* packet)
+                {
+                    return readPacket(stream_index, packet);
+                });
+            streams_[i]->setSeekHandler([this](int time, int direct, int reset)
+                {
+                    return seekDemux(time, direct, reset);
+                });
             streams_[i]->setStreamIndex(static_cast<int>(i));
             streams_[i]->openFile(filename);
         }
@@ -411,4 +438,3 @@ int PotMedia::getStreamCount(PotMediaType mt)
     }
     return count;
 }
-

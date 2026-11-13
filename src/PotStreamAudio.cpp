@@ -155,19 +155,23 @@ void PotStreamAudio::openAudioDevice()
         channels_ = codec_ctx_->ch_layout.nb_channels;
     }
     auto input_format = SDL_AUDIO_F32LE;
+    auto output_format = AV_SAMPLE_FMT_FLT;
     switch (codec_ctx_->sample_fmt)
     {
     case AV_SAMPLE_FMT_U8:
     case AV_SAMPLE_FMT_U8P:
         input_format = SDL_AUDIO_U8;
+        output_format = AV_SAMPLE_FMT_U8;
         break;
     case AV_SAMPLE_FMT_S16:
     case AV_SAMPLE_FMT_S16P:
         input_format = SDL_AUDIO_S16LE;
+        output_format = AV_SAMPLE_FMT_S16;
         break;
     case AV_SAMPLE_FMT_S32:
     case AV_SAMPLE_FMT_S32P:
         input_format = SDL_AUDIO_S32LE;
+        output_format = AV_SAMPLE_FMT_S32;
         break;
     case AV_SAMPLE_FMT_FLT:
     case AV_SAMPLE_FMT_FLTP:
@@ -182,10 +186,7 @@ void PotStreamAudio::openAudioDevice()
     // 单线程模式下由主循环主动提交音频，避免 SDL 回调线程访问解码缓冲区。
     engine_->openAudio(freq_, channels_, codec_ctx_->frame_size, 2048, input_format, nullptr);
 
-    resample_.setOutFormat(input_format == SDL_AUDIO_U8 ? AV_SAMPLE_FMT_U8
-        : input_format == SDL_AUDIO_S16LE ? AV_SAMPLE_FMT_S16
-        : input_format == SDL_AUDIO_S32LE ? AV_SAMPLE_FMT_S32
-        : AV_SAMPLE_FMT_FLT);
+    resample_.setOutFormat(output_format);
 }
 
 int PotStreamAudio::closeAudioDevice()

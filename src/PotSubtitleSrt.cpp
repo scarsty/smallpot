@@ -1,7 +1,7 @@
 ﻿#include "PotSubtitleSrt.h"
-#include "filefunc.h"
 #include "Font.h"
 #include "PotConv.h"
+#include "filefunc.h"
 #include "strfunc.h"
 
 int PotSubtitleSrt::readIndex()

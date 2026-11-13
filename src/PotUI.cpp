@@ -83,9 +83,7 @@ void PotUI::drawUI(int time, int totoal_time, float volume, bool pause)
     engine_->setColor(square_, { 255, 255, 255, uint8_t(alpha_ / 2) });
     engine_->renderTexture(square_, 0, progress_y, win_w_, progress_bar_height_);
     engine_->setColor(square_, { 255, 0, 0, alpha_ });
-    const int progress_width = totoal_time > 0
-        ? (std::clamp)(int(1.0 * (std::max)(time, 0) / totoal_time * win_w_), 0, win_w_)
-        : 0;
+    const int progress_width = totoal_time > 0 ? (std::clamp)(int(1.0 * (std::max)(time, 0) / totoal_time * win_w_), 0, win_w_) : 0;
     if (progress_width > 0)
     {
         engine_->renderTexture(square_, 0, progress_y, progress_width, progress_bar_height_);
